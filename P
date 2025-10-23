@@ -1,0 +1,154 @@
+MariaDB [Day1]> select * from EMP;
++-------+--------+-----------+------+------------+-------+------+--------+
+| EMPNO | ENAME  | JOB       | MGR  | HIREDATE   | SAL   | COMM | DEPTNO |
++-------+--------+-----------+------+------------+-------+------+--------+
+|  7369 | SMITH  | CLERK     | 7902 | 1980-12-17 |   800 | NULL |     20 |
+|  7499 | ALLEN  | SALESMAN  | 7698 | 1981-02-20 |  1600 |  300 |     30 |
+|  7521 | WARD   | SALESMAN  | 7698 | 1981-02-22 |  1250 |  500 |     30 |
+|  7566 | JONES  | MANAGER   | 7839 | 1981-04-02 |  2975 | NULL |     20 |
+|  7654 | MARTIN | SALESMAN  | 7698 | 1981-09-28 |  1250 | 1400 |     30 |
+|  7698 | BLAKE  | MANAGER   | 7839 | 1981-05-01 |  2850 | NULL |     30 |
+|  7782 | CLARK  | MANAGER   | 7839 | 1981-06-09 |  2450 | NULL |     10 |
+|  7788 | SCOTT  | ANALYST   | 7566 | 1982-12-09 |  3000 | NULL |     20 |
+|  7839 | KING   | PRESIDENT | NULL | 1981-11-17 |  5000 | NULL |     10 |
+|  7844 | TURNER | SALESMAN  | 7698 | 1981-09-08 |  1500 |    0 |     30 |
+|  7876 | ADAMS  | CLERK     | 7788 | 1983-01-12 |  1100 | NULL |     20 |
+|  7900 | JAMES  | CLERK     | 7698 | 1981-12-03 |   950 | NULL |     30 |
+|  7902 | FORD   | ANALYST   | 7566 | 1981-12-03 |  3000 | NULL |     20 |
+|  7934 | MILLER | CLERK     | 7782 | 1982-01-23 |  1300 | NULL |     10 |
+|  1111 | Geeta  | NULL      | NULL | NULL       | 10000 |  300 |     20 |
++-------+--------+-----------+------+------------+-------+------+--------+
+15 rows in set (0.001 sec)
+
+MariaDB [Day1]> select E1.ENAME,E1.SAL,E1.DEPTNO FROM EMP E1
+    -> WHERE E1.SAL>(SELECT AVG(E2.SAL) FROM EMP E2 WHERE
+    -> E1.DEPTNO=E2.DEPTNO);
++-------+-------+--------+
+| ENAME | SAL   | DEPTNO |
++-------+-------+--------+
+| ALLEN |  1600 |     30 |
+| BLAKE |  2850 |     30 |
+| KING  |  5000 |     10 |
+| Geeta | 10000 |     20 |
++-------+-------+--------+
+4 rows in set (0.017 sec)
+
+MariaDB [Day1]> SELECT DEPTNO,AVG(SAL) FROM EMP 
+    -> GROUP BY DEPTNO;
++--------+--------------------+
+| DEPTNO | AVG(SAL)           |
++--------+--------------------+
+|     10 | 2916.6666666666665 |
+|     20 | 3479.1666666666665 |
+|     30 | 1566.6666666666667 |
++--------+--------------------+
+3 rows in set (0.001 sec)
+
+MariaDB [Day1]> select E1.ENAME,E1.SAL,E1.DEPTNO FROM EMP E1 WHERE E1.SAL=(SELECT MIN(E2.SAL) FROM EMP E2 WHERE E1.DEPTNO=E2.DEPTNO);
++--------+------+--------+
+| ENAME  | SAL  | DEPTNO |
++--------+------+--------+
+| SMITH  |  800 |     20 |
+| JAMES  |  950 |     30 |
+| MILLER | 1300 |     10 |
++--------+------+--------+
+3 rows in set (0.001 sec)
+
+MariaDB [Day1]> select E1.ENAME,E1.SAL,E1.DEPTNO FROM EMP E1 WHERE E1.SAL=(SELECT MAX(E2.SAL) FROM EMP E2 WHERE E1.DEPTNO=E2.DEPTNO);
++-------+-------+--------+
+| ENAME | SAL   | DEPTNO |
++-------+-------+--------+
+| BLAKE |  2850 |     30 |
+| KING  |  5000 |     10 |
+| Geeta | 10000 |     20 |
++-------+-------+--------+
+3 rows in set (0.000 sec)
+
+
+
+MariaDB [Day1]> SELECT YEAR(HIREDATE) FROM EMP
+    -> GROUP BY YEAR(HIREDATE)
+    -> HAVING COUNT(*)>2;
++----------------+
+| YEAR(HIREDATE) |
++----------------+
+|           1981 |
++----------------+
+1 row in set (0.001 sec)
+
+MariaDB [Day1]> SELECT YEAR(HIREDATE) FROM EMP GROUP BY YEAR(HIREDATE) HAVING COUNT(*)<2;
++----------------+
+| YEAR(HIREDATE) |
++----------------+
+|           NULL |
+|           1980 |
+|           1983 |
++----------------+
+3 rows in set (0.000 sec)
+
+MariaDB [Day1]> SELECT YEAR(HIREDATE) FROM EMP GROUP BY YEAR(HIREDATE) HAVING COUNT(*)<=2;
++----------------+
+| YEAR(HIREDATE) |
++----------------+
+|           NULL |
+|           1980 |
+|           1982 |
+|           1983 |
++----------------+
+4 rows in set (0.001 sec)
+
+
+-------------------
+
+MariaDB [Day1]> SELECT E1.ENAME, E1.SAL,E1.DEPTNO FROM EMP E1 WHERE 2=(SELECT DISTINCT COUNT(E2.SAL) FROM EMP E2 WHERE E2.SAL>E1.SAL);
++-------+------+--------+
+| ENAME | SAL  | DEPTNO |
++-------+------+--------+
+| SCOTT | 3000 |     20 |
+| FORD  | 3000 |     20 |
++-------+------+--------+
+2 rows in set (0.001 sec)
+
+MariaDB [Day1]> SELECT E1.ENAME, E1.SAL,E1.DEPTNO FROM EMP E1 WHERE 2=(SELECT  COUNT(DISTINCT E2.SAL) FROM EMP E2 WHERE E2.SAL>E1.SAL);
++-------+------+--------+
+| ENAME | SAL  | DEPTNO |
++-------+------+--------+
+| SCOTT | 3000 |     20 |
+| FORD  | 3000 |     20 |
++-------+------+--------+
+2 rows in set (0.001 sec)
+
+MariaDB [Day1]> SELECT E1.ENAME, E1.SAL,E1.DEPTNO FROM EMP E1 WHERE 3=(SELECT  COUNT(DISTINCT E2.SAL) FROM EMP E2 WHERE E2.SAL>E1.SAL);
++-------+------+--------+
+| ENAME | SAL  | DEPTNO |
++-------+------+--------+
+| JONES | 2975 |     20 |
++-------+------+--------+
+1 row in set (0.001 sec)
+
+MariaDB [Day1]> SELECT E1.ENAME, E1.SAL,E1.DEPTNO FROM EMP E1 WHERE 4=(SELECT  COUNT(DISTINCT E2.SAL) FROM EMP E2 WHERE E2.SAL>E1.SAL);
++-------+------+--------+
+| ENAME | SAL  | DEPTNO |
++-------+------+--------+
+| BLAKE | 2850 |     30 |
++-------+------+--------+
+1 row in set (0.001 sec)
+
+MariaDB [Day1]> SELECT E1.ENAME, E1.SAL,E1.DEPTNO FROM EMP E1 WHERE 5=(SELECT  COUNT(DISTINCT E2.SAL) FROM EMP E2 WHERE E2.SAL>E1.SAL);
++-------+------+--------+
+| ENAME | SAL  | DEPTNO |
++-------+------+--------+
+| CLARK | 2450 |     10 |
++-------+------+--------+
+1 row in set (0.000 sec)
+
+--------------------------------------------------
+
+List ename, deptno and sal of employees earning maximum salary in their dept using partition by clause
+
+SELECT ENAME,DEPTNO,MAX(SAL) OVER(PARTITION ON DEPTNO) FROM EMP;
+
+
+
+SELECT ENAME ,DEPTNO,SAL ,MAX(SAL)OVER(PARTITION BY DEPTNO) FROM EMP
+WHERE IN (SELECT MAX(SAL)OVER(PARTITION BY DEPTNO) FROM EMP);
